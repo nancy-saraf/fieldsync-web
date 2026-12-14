@@ -6,7 +6,8 @@ import { Branch, LoginRequest, LoginResponse, User } from '../models/auth.model'
 const DEFAULT_BRANCH_ID = 'b1111111-1111-4111-a111-111111111111';
 const TOKEN_STORAGE_KEY = 'fieldsync.auth.token';
 const USER_STORAGE_KEY = 'fieldsync.auth.user';
-const BRANCH_STORAGE_KEY = 'fieldsync.auth.branchId';
+const BRANCH_STORAGE_KEY = 'branchId';
+const LEGACY_BRANCH_STORAGE_KEY = 'fieldsync.auth.branchId';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -88,8 +89,10 @@ export class AuthService {
   private readBranchId(): string {
     try {
       return (
-        (typeof localStorage === 'undefined' ? null : localStorage.getItem(BRANCH_STORAGE_KEY)) ??
-        DEFAULT_BRANCH_ID
+        (typeof localStorage === 'undefined'
+          ? null
+          : (localStorage.getItem(BRANCH_STORAGE_KEY) ??
+            localStorage.getItem(LEGACY_BRANCH_STORAGE_KEY))) ?? DEFAULT_BRANCH_ID
       );
     } catch {
       return DEFAULT_BRANCH_ID;

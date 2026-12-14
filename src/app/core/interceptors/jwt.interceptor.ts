@@ -9,7 +9,7 @@ export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
   if (!isApiRequest) return next(request);
 
   const auth = inject(AuthService);
-  let headers = request.headers.set('X-Branch-Id', auth.currentBranchId());
+  let headers = request.headers;
   const token = auth.token();
   const userId = auth.currentUser()?.id;
 

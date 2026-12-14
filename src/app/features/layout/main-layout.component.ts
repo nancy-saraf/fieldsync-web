@@ -15,11 +15,12 @@ import {
   LucideLayoutDashboard,
   LucideLogOut,
   LucideMapPin,
+  LucideMenu,
   LucideUsers,
   LucideWifi,
   LucideWifiOff,
   LucideWrench,
-  provideLucideIcons,
+  LucideX,
 } from '@lucide/angular';
 import type { LucideIcon } from '@lucide/angular';
 import { UserRole } from '../../core/models/auth.model';
@@ -61,10 +62,12 @@ const MAIN_LAYOUT_ICONS = {
   LayoutDashboard: LucideLayoutDashboard,
   LogOut: LucideLogOut,
   MapPin: LucideMapPin,
+  Menu: LucideMenu,
   Users: LucideUsers,
   Wrench: LucideWrench,
   Wifi: LucideWifi,
   WifiOff: LucideWifiOff,
+  X: LucideX,
 };
 
 @Component({
@@ -76,7 +79,6 @@ const MAIN_LAYOUT_ICONS = {
     RouterLinkActive,
     RouterOutlet,
   ],
-  providers: [provideLucideIcons(...Object.values(MAIN_LAYOUT_ICONS))],
   templateUrl: './main-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -90,6 +92,10 @@ export class MainLayoutComponent {
   readonly currentUser = this.auth.currentUser;
   readonly icons = MAIN_LAYOUT_ICONS;
   readonly isOnline = signal(true);
+  readonly mobileMenuOpen = signal(false);
+  readonly simulatedRole = signal<UserRole>(
+    this.auth.currentUser()?.role === 'FieldEngineer' ? 'FieldEngineer' : 'OfficeStaff',
+  );
   private readonly routeData = toSignal(this.route.data, {
     initialValue: this.route.snapshot.data,
   });
@@ -113,11 +119,23 @@ export class MainLayoutComponent {
       : 'FS';
   });
   readonly navigationItems = computed(() => {
-    const role = this.currentUser()?.role;
+    const role = this.simulatedRole();
     return NAVIGATION_ITEMS.filter(
       (item) => !item.roles || (role !== undefined && item.roles.includes(role)),
     );
   });
+
+  setSimulatedRole(role: UserRole): void {
+    if (role === 'OfficeStaff' || role === 'FieldEngineer') this.simulatedRole.set(role);
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
 
   switchBranch(branchId: string): void {
     if (this.branches().some((branch) => branch.id === branchId)) {

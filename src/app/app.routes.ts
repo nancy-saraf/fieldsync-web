@@ -47,6 +47,6 @@ export const routes: Routes = [
     ],
   },
   protectedRoute('audit-logs', 'Audit Logs', ['Admin']),
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '', pathMatch: 'full', redirectTo: 'customers' },
+  { path: '**', redirectTo: 'customers' },
 ];
