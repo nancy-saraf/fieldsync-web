@@ -24,7 +24,6 @@ import {
 type ActivationStatus = 'PendingPayment' | 'PendingInstallation' | 'Active';
 
 interface ServiceActivationRow {
-  customerId: string;
   customerName: string;
   service: CustomerServiceRecord;
   status: ActivationStatus;
@@ -59,16 +58,14 @@ export class PaymentDashboardComponent implements OnInit {
   readonly feedbackMessage = signal<string | null>(null);
   readonly feedbackKind = signal<'success' | 'error'>('success');
 
-  readonly selectedCustomer = computed(
+  readonly selectedServices = computed(
     () =>
-      this.customers().find((customer) => customer.id === this.form.controls.customerId.value) ??
-      null,
+      this.customers().find((customer) => customer.id === this.form.controls.customerId.value)
+        ?.services ?? [],
   );
-  readonly selectedServices = computed(() => this.selectedCustomer()?.services ?? []);
   readonly activationServices = computed<ServiceActivationRow[]>(() =>
     this.customers().flatMap((customer) =>
       (customer.services ?? []).map((service) => ({
-        customerId: customer.id,
         customerName: customer.name,
         service,
         status: this.activationStatus(service),

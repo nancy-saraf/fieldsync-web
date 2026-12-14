@@ -25,30 +25,26 @@ import {
 import type { LucideIcon } from '@lucide/angular';
 import { UserRole } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
-import { CustomerDashboardComponent } from '../customers/customer-dashboard.component';
 
 interface NavigationItem {
   label: string;
-  mobileLabel: string;
   path: string;
   icon: LucideIcon;
   roles?: readonly UserRole[];
 }
 
 const NAVIGATION_ITEMS: readonly NavigationItem[] = [
-  { label: 'Dashboard', mobileLabel: 'Home', path: '/dashboard', icon: LucideLayoutDashboard },
-  { label: 'Customers', mobileLabel: 'Customers', path: '/customers', icon: LucideUsers },
-  { label: 'Installation Jobs', mobileLabel: 'Jobs', path: '/installations', icon: LucideWrench },
+  { label: 'Dashboard', path: '/dashboard', icon: LucideLayoutDashboard },
+  { label: 'Customers', path: '/customers', icon: LucideUsers },
+  { label: 'Installation Jobs', path: '/installations', icon: LucideWrench },
   {
     label: 'Payments',
-    mobileLabel: 'Payments',
     path: '/payments',
     icon: LucideCreditCard,
     roles: ['Admin', 'OfficeStaff'],
   },
   {
     label: 'Audit Logs',
-    mobileLabel: 'Audit',
     path: '/audit-logs',
     icon: LucideClipboardList,
     roles: ['Admin'],
@@ -72,13 +68,7 @@ const MAIN_LAYOUT_ICONS = {
 
 @Component({
   selector: 'app-main-layout',
-  imports: [
-    CustomerDashboardComponent,
-    LucideDynamicIcon,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet,
-  ],
+  imports: [LucideDynamicIcon, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './main-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

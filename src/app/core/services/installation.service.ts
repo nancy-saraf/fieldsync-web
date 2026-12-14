@@ -138,9 +138,7 @@ export class InstallationService {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(PENDING_COMPLETIONS_KEY, JSON.stringify(queue));
       }
-    } catch {
-      // Keep the in-memory queue usable when browser storage is unavailable.
-    }
+    } catch {}
   }
 
   private readPendingCompletions(): PendingCompletion[] {

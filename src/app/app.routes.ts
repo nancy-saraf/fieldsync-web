@@ -21,7 +21,18 @@ export const routes: Routes = [
       import('./features/auth/login.component').then((module) => module.LoginComponent),
   },
   protectedRoute('dashboard', 'Dashboard'),
-  protectedRoute('customers', 'Customers'),
+  {
+    ...protectedRoute('customers', 'Customers'),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/customers/customer-dashboard.component').then(
+            (module) => module.CustomerDashboardComponent,
+          ),
+      },
+    ],
+  },
   {
     ...protectedRoute('installations', 'Installation Jobs'),
     children: [

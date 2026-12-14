@@ -43,7 +43,8 @@ export class EngineerJobListComponent implements OnInit {
   readonly online = signal(this.readOnlineStatus());
   readonly simulateOffline = signal(false);
   readonly offlineMode = computed(() => this.simulateOffline() || !this.online());
-  readonly busy = signal(false);
+  readonly loading = signal(false);
+  readonly submitting = signal(false);
   readonly syncing = signal(false);
   readonly dialogOpen = signal(false);
   readonly selectedJob = signal<AssignedInstallationJob | null>(null);
@@ -75,11 +76,11 @@ export class EngineerJobListComponent implements OnInit {
   }
 
   loadJobs(): void {
-    this.busy.set(true);
+    this.loading.set(true);
     this.errorMessage.set(null);
     this.installationService
       .getAssignedJobs(this.page(), this.pageSize)
-      .pipe(finalize(() => this.busy.set(false)))
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (jobs) => this.jobs.set(jobs),
         error: () => this.errorMessage.set('Assigned jobs could not be loaded. Please retry.'),
@@ -119,7 +120,7 @@ export class EngineerJobListComponent implements OnInit {
 
   submitCompletion(): void {
     const job = this.selectedJob();
-    if (!job || this.form.invalid || this.busy()) {
+    if (!job || this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -138,12 +139,12 @@ export class EngineerJobListComponent implements OnInit {
       })),
     };
 
-    this.busy.set(true);
+    this.submitting.set(true);
     this.errorMessage.set(null);
     this.conflictMessage.set(null);
     this.installationService
       .submitCompletion(job.id, payload, this.simulateOffline())
-      .pipe(finalize(() => this.busy.set(false)))
+      .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: ({ queued }) => {
           this.successMessage.set(

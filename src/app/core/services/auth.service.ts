@@ -102,16 +102,12 @@ export class AuthService {
   private storeValue(key: string, value: string): void {
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(key, value);
-    } catch {
-      // Authentication remains usable when browser storage is unavailable.
-    }
+    } catch {}
   }
 
   private removeStoredValue(key: string): void {
     try {
       if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
-    } catch {
-      // Authentication remains usable when browser storage is unavailable.
-    }
+    } catch {}
   }
 }

@@ -215,10 +215,11 @@
             <p class="mt-6 text-sm text-slate-600">Welcome back, {{ user.fullName }}.</p>
           }
         }
-        @if (pageTitle() === 'Customers') {
-          <app-customer-dashboard />
-        }
-        @if (pageTitle() === 'Installation Jobs' || pageTitle() === 'Payments') {
+        @if (
+          pageTitle() === 'Customers' ||
+          pageTitle() === 'Installation Jobs' ||
+          pageTitle() === 'Payments'
+        ) {
           <router-outlet />
         }
       </section>
