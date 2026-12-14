@@ -1,0 +1,223 @@
+<div class="mt-6 space-y-6">
+  @if (errorMessage(); as message) {
+    <p class="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+      {{ message }}
+    </p>
+  }
+
+  <section class="space-y-3" aria-labelledby="activation-services-title">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h3 id="activation-services-title" class="text-base font-semibold text-slate-950">
+          Services Needing Activation
+        </h3>
+        <p class="mt-1 text-sm text-slate-600">
+          Payment and installation state by customer service.
+        </p>
+      </div>
+      <button
+        class="min-h-9 border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-300 disabled:opacity-50"
+        type="button"
+        [disabled]="loading()"
+        (click)="loadCustomers()"
+      >
+        {{ loading() ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+    <div class="overflow-x-auto border border-slate-200 bg-white">
+      <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+        <thead class="bg-slate-100 text-xs font-semibold uppercase text-slate-600">
+          <tr>
+            <th class="px-4 py-3" scope="col">Customer</th>
+            <th class="px-4 py-3" scope="col">Service</th>
+            <th class="px-4 py-3" scope="col">Amount</th>
+            <th class="px-4 py-3" scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @for (row of activationServices(); track row.service.id) {
+            <tr>
+              <td class="px-4 py-3 font-medium text-slate-900">{{ row.customerName }}</td>
+              <td class="px-4 py-3 text-slate-700">{{ row.service.name }}</td>
+              <td class="px-4 py-3 text-slate-700">{{ row.service.purchasedPrice | currency }}</td>
+              <td class="px-4 py-3">
+                @switch (row.status) {
+                  @case ('PendingPayment') {
+                    <span
+                      class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950"
+                      >PendingPayment</span
+                    >
+                  }
+                  @case ('PendingInstallation') {
+                    <span
+                      class="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-900"
+                      >PendingInstallation</span
+                    >
+                  }
+                  @default {
+                    <span
+                      class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900"
+                      >Active</span
+                    >
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="px-4 py-8 text-center text-slate-600" colspan="4">
+                {{ loading() ? 'Loading services…' : 'No services available.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="border border-slate-200 bg-white" aria-labelledby="webhook-simulator-title">
+    <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+      <h3 id="webhook-simulator-title" class="text-base font-semibold text-slate-950">
+        Payment Callback Webhook Simulator
+      </h3>
+      <p class="mt-1 text-sm text-slate-600">
+        Submit a test callback and verify idempotent handling.
+      </p>
+    </div>
+    <form class="space-y-5 p-4 sm:p-6" [formGroup]="form" (ngSubmit)="processPaymentCallback()">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="space-y-1 text-sm font-medium text-slate-700">
+          Customer
+          <select
+            class="w-full border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/15"
+            formControlName="customerId"
+            (change)="onCustomerChange($any($event.target).value)"
+            required
+          >
+            <option value="">Select a customer</option>
+            @for (customer of customers(); track customer.id) {
+              <option [value]="customer.id">{{ customer.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="space-y-1 text-sm font-medium text-slate-700">
+          Service
+          <select
+            class="w-full border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/15"
+            formControlName="serviceId"
+            (change)="onServiceChange($any($event.target).value)"
+            required
+          >
+            <option value="">Select a service</option>
+            @for (service of selectedServices(); track service.id) {
+              <option [value]="service.id">{{ service.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="space-y-1 text-sm font-medium text-slate-700">
+          Amount
+          <input
+            class="w-full border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/15"
+            formControlName="amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </label>
+        <label class="space-y-1 text-sm font-medium text-slate-700">
+          Provider
+          <select
+            class="w-full border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/15"
+            formControlName="provider"
+          >
+            <option value="Stripe">Stripe</option>
+            <option value="PayPal">PayPal</option>
+          </select>
+        </label>
+      </div>
+
+      <div
+        class="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase text-slate-500">Idempotency Key</p>
+          <p class="mt-1 break-all font-mono text-sm text-slate-800">
+            {{ idempotencyKey() || 'Generate a key before processing' }}
+          </p>
+        </div>
+        <button
+          class="min-h-10 shrink-0 border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-300"
+          type="button"
+          (click)="generateIdempotencyKey()"
+        >
+          Generate Unique Idempotency Key
+        </button>
+      </div>
+
+      @if (feedbackMessage(); as message) {
+        <p
+          class="border px-4 py-3 text-sm font-medium"
+          [class.border-emerald-200]="feedbackKind() === 'success'"
+          [class.bg-emerald-50]="feedbackKind() === 'success'"
+          [class.text-emerald-900]="feedbackKind() === 'success'"
+          [class.border-rose-200]="feedbackKind() === 'error'"
+          [class.bg-rose-50]="feedbackKind() === 'error'"
+          [class.text-rose-900]="feedbackKind() === 'error'"
+          role="status"
+          aria-live="polite"
+        >
+          {{ message }}
+        </p>
+      }
+
+      <div class="flex flex-col gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+        <button
+          class="min-h-10 bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-emerald-700/20 disabled:cursor-not-allowed disabled:opacity-50"
+          type="submit"
+          [disabled]="busy() || loading()"
+        >
+          {{ busy() ? 'Processing…' : 'Process Payment Callback' }}
+        </button>
+        <button
+          class="min-h-10 border border-amber-500 px-4 text-sm font-semibold text-amber-950 hover:bg-amber-50 focus:outline-none focus:ring-4 focus:ring-amber-600/20 disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          [disabled]="busy() || !lastPayload()"
+          (click)="sendDuplicateCallback()"
+        >
+          Send Duplicate Callback (Idempotency Test)
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="payment-history-title">
+    <div class="border-b border-slate-200 pb-3">
+      <h3 id="payment-history-title" class="text-base font-semibold text-slate-950">
+        Processed Payments
+      </h3>
+    </div>
+    @for (payment of history(); track $index) {
+      <article
+        class="flex flex-col gap-2 border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p class="font-mono text-sm font-semibold text-slate-900">{{ payment.transactionId }}</p>
+          <p class="mt-1 text-xs text-slate-500">{{ payment.processedAt | date: 'medium' }}</p>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">{{ payment.amount | currency }}</p>
+        <span
+          class="max-w-full break-all rounded-full bg-slate-100 px-3 py-1 font-mono text-xs text-slate-700"
+          >{{ payment.idempotencyKey }}</span
+        >
+        @if (payment.duplicate) {
+          <span class="text-xs font-semibold text-amber-800">Duplicate handled</span>
+        }
+      </article>
+    } @empty {
+      <p class="border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600">
+        No callbacks processed in this session.
+      </p>
+    }
+  </section>
+</div>

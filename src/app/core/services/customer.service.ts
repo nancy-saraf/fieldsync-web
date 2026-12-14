@@ -24,7 +24,18 @@ export interface CustomerRecord {
   isActive?: boolean;
   pendingInstallations?: number;
   activeSubscriptions?: number;
+  services?: CustomerServiceRecord[];
   address?: CustomerAddress;
+}
+
+export interface CustomerServiceRecord {
+  id: string;
+  name: string;
+  purchasedPrice: number;
+  paymentSatisfied: boolean;
+  installationSatisfied: boolean;
+  overrideApproved?: boolean;
+  status?: 'PendingPayment' | 'PendingInstallation' | 'Active';
 }
 
 export interface CreateCustomerDto {

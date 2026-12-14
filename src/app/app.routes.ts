@@ -34,7 +34,18 @@ export const routes: Routes = [
       },
     ],
   },
-  protectedRoute('payments', 'Payments', ['Admin', 'OfficeStaff']),
+  {
+    ...protectedRoute('payments', 'Payments', ['Admin', 'OfficeStaff']),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/payments/payment-dashboard.component').then(
+            (module) => module.PaymentDashboardComponent,
+          ),
+      },
+    ],
+  },
   protectedRoute('audit-logs', 'Audit Logs', ['Admin']),
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' },
