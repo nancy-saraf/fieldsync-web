@@ -2,75 +2,69 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
-  Building2,
-  ClipboardList,
-  CreditCard,
-  LUCIDE_ICONS,
-  LayoutDashboard,
-  LogOut,
-  LucideAngularModule,
-  LucideIconProvider,
-  MapPin,
-  Users,
-  Wifi,
-  WifiOff,
-  Wrench,
-} from 'lucide-angular';
-import type { LucideIconData } from 'lucide-angular';
+  LucideBuilding2,
+  LucideClipboardList,
+  LucideCreditCard,
+  LucideDynamicIcon,
+  LucideLayoutDashboard,
+  LucideLogOut,
+  LucideMapPin,
+  LucideUsers,
+  LucideWifi,
+  LucideWifiOff,
+  LucideWrench,
+  provideLucideIcons,
+} from '@lucide/angular';
+import type { LucideIcon } from '@lucide/angular';
 import { UserRole } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
+import { CustomerDashboardComponent } from '../customers/customer-dashboard.component';
 
 interface NavigationItem {
   label: string;
   mobileLabel: string;
   path: string;
-  icon: LucideIconData;
+  icon: LucideIcon;
   roles?: readonly UserRole[];
 }
 
 const NAVIGATION_ITEMS: readonly NavigationItem[] = [
-  { label: 'Dashboard', mobileLabel: 'Home', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Customers', mobileLabel: 'Customers', path: '/customers', icon: Users },
-  { label: 'Installation Jobs', mobileLabel: 'Jobs', path: '/installations', icon: Wrench },
+  { label: 'Dashboard', mobileLabel: 'Home', path: '/dashboard', icon: LucideLayoutDashboard },
+  { label: 'Customers', mobileLabel: 'Customers', path: '/customers', icon: LucideUsers },
+  { label: 'Installation Jobs', mobileLabel: 'Jobs', path: '/installations', icon: LucideWrench },
   {
     label: 'Payments',
     mobileLabel: 'Payments',
     path: '/payments',
-    icon: CreditCard,
+    icon: LucideCreditCard,
     roles: ['Admin', 'OfficeStaff'],
   },
   {
     label: 'Audit Logs',
     mobileLabel: 'Audit',
     path: '/audit-logs',
-    icon: ClipboardList,
+    icon: LucideClipboardList,
     roles: ['Admin'],
   },
 ];
 
 const MAIN_LAYOUT_ICONS = {
-  Building2,
-  ClipboardList,
-  CreditCard,
-  LayoutDashboard,
-  LogOut,
-  MapPin,
-  Users,
-  Wrench,
-  Wifi,
-  WifiOff,
+  Building2: LucideBuilding2,
+  ClipboardList: LucideClipboardList,
+  CreditCard: LucideCreditCard,
+  LayoutDashboard: LucideLayoutDashboard,
+  LogOut: LucideLogOut,
+  MapPin: LucideMapPin,
+  Users: LucideUsers,
+  Wrench: LucideWrench,
+  Wifi: LucideWifi,
+  WifiOff: LucideWifiOff,
 };
 
 @Component({
   selector: 'app-main-layout',
-  imports: [LucideAngularModule, RouterLink, RouterLinkActive],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider(MAIN_LAYOUT_ICONS),
-      multi: true,
-    },
-  ],
+  imports: [CustomerDashboardComponent, LucideDynamicIcon, RouterLink, RouterLinkActive],
+  providers: [provideLucideIcons(...Object.values(MAIN_LAYOUT_ICONS))],
   templateUrl: './main-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
