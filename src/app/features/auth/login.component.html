@@ -46,9 +46,14 @@
               {{ user.email }} <span class="mx-1">·</span> {{ user.role }}
             </p>
           </div>
-          <button class="auth-outline-button w-full" type="button" (click)="logout()">
-            Sign out
-          </button>
+          <div class="space-y-3">
+            <button class="auth-submit" type="button" (click)="continueToOperations()">
+              Continue to FieldSync
+            </button>
+            <button class="auth-outline-button w-full" type="button" (click)="logout()">
+              Sign out
+            </button>
+          </div>
         } @else {
           <div class="mb-8">
             <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">

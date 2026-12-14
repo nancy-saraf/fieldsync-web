@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LucideDynamicIcon, LucideEye, LucideEyeOff } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
@@ -15,6 +16,8 @@ import { DEMO_PASSWORD } from '../../core/data/demo-data';
 export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly branches = this.auth.branches;
   readonly currentUser = this.auth.currentUser;
@@ -41,6 +44,13 @@ export class LoginComponent {
     this.passwordVisible.update((visible) => !visible);
   }
 
+  continueToOperations(): void {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    const destination =
+      returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/dashboard';
+    void this.router.navigateByUrl(destination);
+  }
+
   submit(): void {
     this.errorMessage.set(null);
     if (this.loginForm.invalid) {
@@ -53,7 +63,7 @@ export class LoginComponent {
       .login(this.loginForm.getRawValue())
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => undefined,
+        next: () => this.continueToOperations(),
         error: (error: unknown) => this.errorMessage.set(this.getErrorMessage(error)),
       });
   }
