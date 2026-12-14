@@ -59,18 +59,18 @@
 
 @utility auth-control {
   @apply block min-h-12 w-full rounded-md border border-[#cbd5d1] bg-white px-3 py-2 text-sm text-[#172a25] outline-none transition;
+}
 
-  &:focus {
-    @apply border-[#25866d] ring-4 ring-emerald-700/15;
-  }
+.auth-control:focus {
+  @apply border-[#25866d] ring-4 ring-emerald-700/15;
 }
 
 @utility auth-outline-button {
   @apply min-h-11 rounded-md border border-[#d5dfda] bg-[#f7faf8] text-sm font-semibold text-[#285247] transition;
+}
 
-  &:hover {
-    @apply border-[#80b6a4] bg-[#edf6f1];
-  }
+.auth-outline-button:hover {
+  @apply border-[#80b6a4] bg-[#edf6f1];
 }
 
 @utility auth-error {
@@ -83,10 +83,10 @@
 
 @utility auth-submit {
   @apply flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-[#176b58] text-sm font-bold text-white transition disabled:cursor-wait disabled:opacity-75;
+}
 
-  &:hover:not(:disabled) {
-    @apply bg-[#105544];
-  }
+.auth-submit:hover:not(:disabled) {
+  @apply bg-[#105544];
 }
 
 @utility auth-spinner {

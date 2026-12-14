@@ -1,0 +1,176 @@
+<div class="min-h-screen bg-slate-50 text-slate-900">
+  <aside
+    class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex"
+  >
+    <a
+      class="mb-9 flex items-center gap-3"
+      routerLink="/dashboard"
+      aria-label="FieldSync dashboard"
+    >
+      <span
+        class="grid size-10 place-items-center rounded-lg bg-emerald-800 text-lg font-bold text-white"
+        aria-hidden="true"
+        >F</span
+      >
+      <span class="text-sm font-bold uppercase tracking-[0.16em]">FieldSync</span>
+    </a>
+
+    <div class="mb-7 rounded-lg border border-emerald-100 bg-emerald-50 p-3">
+      <p
+        class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-800"
+      >
+        <lucide-angular [img]="icons.MapPin" class="size-4" aria-hidden="true" />
+        Active branch
+      </p>
+      <p class="text-sm font-semibold text-slate-900">
+        {{ currentBranch()?.name ?? 'No branch selected' }}
+      </p>
+      <p class="mt-1 text-xs text-slate-600">{{ currentBranch()?.region }}</p>
+    </div>
+
+    <nav class="space-y-1" aria-label="Primary navigation">
+      @for (item of navigationItems(); track item.path) {
+        <a
+          class="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+          [routerLink]="item.path"
+          routerLinkActive="bg-emerald-50 text-emerald-900"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-angular [img]="item.icon" class="size-5 shrink-0" aria-hidden="true" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="mt-auto border-t border-slate-200 pt-5 text-xs text-slate-500">
+      FieldSync Operations
+    </div>
+  </aside>
+
+  <div class="lg:pl-64">
+    <header
+      class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8"
+    >
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800">
+            FieldSync
+          </p>
+          <h1 class="mt-1 text-xl font-semibold text-slate-900">{{ pageTitle() }}</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex min-w-48 flex-1 items-center sm:flex-none">
+            <label class="sr-only" for="branch-switcher">Active branch</label>
+            <lucide-angular
+              [img]="icons.Building2"
+              class="pointer-events-none absolute left-3 size-4 text-slate-500"
+              aria-hidden="true"
+            />
+            <select
+              #branchPicker
+              id="branch-switcher"
+              class="min-h-10 w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/15 sm:w-56"
+              [value]="currentBranchId()"
+              (change)="switchBranch(branchPicker.value)"
+            >
+              @for (branch of branches(); track branch.id) {
+                <option [value]="branch.id">{{ branch.name }}</option>
+              }
+            </select>
+            <span
+              class="pointer-events-none absolute right-3 text-xs text-slate-500"
+              aria-hidden="true"
+              >⌄</span
+            >
+          </div>
+
+          <button
+            class="flex min-h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            type="button"
+            [attr.aria-pressed]="isOnline()"
+            [attr.aria-label]="
+              'Toggle mock network status. Currently ' + (isOnline() ? 'online' : 'offline')
+            "
+            (click)="toggleNetworkStatus()"
+          >
+            <span
+              class="size-2 rounded-full"
+              [class.bg-emerald-500]="isOnline()"
+              [class.bg-rose-500]="!isOnline()"
+              aria-hidden="true"
+            ></span>
+            <lucide-angular [img]="isOnline() ? icons.Wifi : icons.WifiOff" aria-hidden="true" />
+            <span>{{ isOnline() ? 'Online' : 'Offline' }}</span>
+          </button>
+
+          @if (currentUser(); as user) {
+            <div class="flex min-h-10 items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3">
+              <span
+                class="grid size-9 shrink-0 place-items-center rounded-full bg-slate-200 text-xs font-bold text-slate-700"
+              >
+                {{ userInitials() }}
+              </span>
+              <div class="hidden min-w-0 sm:block">
+                <p class="max-w-36 truncate text-sm font-semibold text-slate-800">
+                  {{ user.fullName }}
+                </p>
+                <span
+                  class="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[0.625rem] font-semibold text-slate-700"
+                >
+                  {{ user.role }}
+                </span>
+              </div>
+            </div>
+          }
+
+          <button
+            class="flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-800 sm:px-3"
+            type="button"
+            aria-label="Sign out"
+            (click)="signOut()"
+          >
+            <lucide-angular [img]="icons.LogOut" class="size-4" aria-hidden="true" />
+            <span class="hidden sm:inline">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="min-h-[calc(100vh-7rem)] px-4 py-8 pb-24 sm:px-6 lg:min-h-[calc(100vh-5rem)] lg:px-8 lg:pb-10"
+    >
+      <section class="max-w-6xl" [attr.aria-label]="pageTitle() + ' workspace'">
+        <div class="border-b border-slate-200 pb-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Operations</p>
+          <h2 class="mt-2 text-2xl font-semibold text-slate-900">{{ pageTitle() }}</h2>
+        </div>
+        @if (pageTitle() === 'Dashboard') {
+          @if (currentUser(); as user) {
+            <p class="mt-6 text-sm text-slate-600">Welcome back, {{ user.fullName }}.</p>
+          }
+        }
+      </section>
+    </main>
+  </div>
+
+  <nav
+    class="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur lg:hidden"
+    aria-label="Mobile navigation"
+  >
+    @for (item of navigationItems(); track item.path) {
+      <a
+        class="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-center text-[0.625rem] font-medium leading-tight text-slate-500 transition hover:text-emerald-800"
+        [routerLink]="item.path"
+        routerLinkActive="text-emerald-800"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="item.label"
+      >
+        <lucide-angular [img]="item.icon" class="size-5" aria-hidden="true" />
+        <span>{{ item.mobileLabel }}</span>
+      </a>
+    }
+  </nav>
+</div>

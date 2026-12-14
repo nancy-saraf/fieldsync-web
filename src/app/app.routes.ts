@@ -1,8 +1,30 @@
-import { Routes } from '@angular/router';
-import { LoginComponent } from './features/auth/login.component';
+import { Route, Routes } from '@angular/router';
+import { authGuard, roleGuard } from './core/guards/auth.guard';
+import { UserRole } from './core/models/auth.model';
+
+const loadMainLayout = () =>
+  import('./features/layout/main-layout.component').then((module) => module.MainLayoutComponent);
+
+function protectedRoute(path: string, title: string, allowedRoles?: readonly UserRole[]): Route {
+  return {
+    path,
+    loadComponent: loadMainLayout,
+    canActivate: allowedRoles ? [authGuard, roleGuard(allowedRoles)] : [authGuard],
+    data: { title },
+  };
+}
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
-  { path: '**', redirectTo: 'login' },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login.component').then((module) => module.LoginComponent),
+  },
+  protectedRoute('dashboard', 'Dashboard'),
+  protectedRoute('customers', 'Customers'),
+  protectedRoute('installations', 'Installation Jobs'),
+  protectedRoute('payments', 'Payments', ['Admin', 'OfficeStaff']),
+  protectedRoute('audit-logs', 'Audit Logs', ['Admin']),
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

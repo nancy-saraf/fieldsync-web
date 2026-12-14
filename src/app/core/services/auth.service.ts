@@ -14,9 +14,15 @@ export class AuthService {
   readonly branches = signal<Branch[]>([
     {
       id: DEFAULT_BRANCH_ID,
-      name: 'Main Branch',
-      code: 'MAIN',
-      region: 'Central',
+      name: 'North Regional Hub',
+      code: 'NORTH',
+      region: 'North',
+    },
+    {
+      id: 'b2222222-2222-4222-a222-222222222222',
+      name: 'South Operations Center',
+      code: 'SOUTH',
+      region: 'South',
     },
   ]);
   readonly currentUser = signal<User | null>(this.readUser());
