@@ -1,59 +1,33 @@
-# FieldsyncWeb
+# FieldSync Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.32.
-
-## Development server
-
-To start a local development server, run:
+## Run
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200`. The backend is expected at `http://localhost:7123/api`.
 
-## Code scaffolding
+## Demo accounts
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Use the Office Staff or Field Engineer preset on the login page.
 
-```bash
-ng generate component component-name
-```
+| Persona | Email | Password |
+| --- | --- | --- |
+| Office Staff | `office.staff@fieldsync.test` | `FieldSync!123` |
+| Field Engineer | `field.engineer@fieldsync.test` | `FieldSync!123` |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Demo branches
 
-```bash
-ng generate --help
-```
+| Branch | Branch ID |
+| --- | --- |
+| North Regional Hub | `b1111111-1111-4111-a111-111111111111` |
+| South Operations Center | `b2222222-2222-4222-a222-222222222222` |
 
-## Building
+## Demo workflows
 
-To build the project run:
+- Customers: Office Staff can search and manage branch customer records.
+- Installations: Field Engineer can complete jobs, add materials, queue completions offline, and sync them later.
+- Payments: Office Staff can process payment callbacks and test idempotency duplicates.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Local demo data is in `src/app/core/data/demo-data.ts`. It is used for customers and installations when the backend is unreachable. Demo login is available for the accounts above, using password `FieldSync!123`.

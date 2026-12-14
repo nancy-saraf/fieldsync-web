@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { inject, Injectable, signal } from '@angular/core';
 import { Observable, catchError, concatMap, from, map, of, tap, throwError, toArray } from 'rxjs';
 import { environment } from '../../../environment/environment';
+import { DEMO_INSTALLATION_JOBS } from '../data/demo-data';
+import { AuthService } from './auth.service';
 
 const PENDING_COMPLETIONS_KEY = 'fieldsync.installations.pending-completions';
 
@@ -55,13 +57,28 @@ export interface PendingSyncResult {
 @Injectable({ providedIn: 'root' })
 export class InstallationService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   private readonly jobsUrl = `${environment.apiBaseUrl}/installation-jobs`;
 
   readonly pendingCompletions = signal<PendingCompletion[]>(this.readPendingCompletions());
 
   getAssignedJobs(page = 1, pageSize = 10): Observable<AssignedInstallationJob[]> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize);
-    return this.http.get<AssignedInstallationJob[]>(this.jobsUrl, { params });
+    return this.http
+      .get<AssignedInstallationJob[]>(this.jobsUrl, { params })
+      .pipe(
+        catchError((error: unknown) =>
+          error instanceof HttpErrorResponse && error.status === 0
+            ? of(
+                DEMO_INSTALLATION_JOBS.filter((job) =>
+                  this.auth.currentBranchId() === 'b2222222-2222-4222-a222-222222222222'
+                    ? job.id.includes('south')
+                    : job.id.includes('north'),
+                ),
+              )
+            : throwError(() => error),
+        ),
+      );
   }
 
   completeJobSync(jobId: string, payload: CompleteJobPayload): Observable<void> {

@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { catchError, Observable, of, tap, throwError } from 'rxjs';
 import { Branch, LoginRequest, LoginResponse, User } from '../models/auth.model';
+import { createDemoLogin, DEMO_PASSWORD } from '../data/demo-data';
 
 const DEFAULT_BRANCH_ID = 'b1111111-1111-4111-a111-111111111111';
 const TOKEN_STORAGE_KEY = 'fieldsync.auth.token';
@@ -41,6 +42,23 @@ export class AuthService {
         this.currentUser.set(user);
         this.currentBranchId.set(user.branchId);
         this.persistSession();
+      }),
+      catchError((error: unknown) => {
+        if (
+          error instanceof HttpErrorResponse &&
+          (error.status === 0 || error.status === 401) &&
+          credentials.password === DEMO_PASSWORD
+        ) {
+          const demoLogin = createDemoLogin(credentials.email, credentials.branchId);
+          if (demoLogin) {
+            this.token.set(demoLogin.token);
+            this.currentUser.set(demoLogin.user);
+            this.currentBranchId.set(demoLogin.user.branchId);
+            this.persistSession();
+            return of(demoLogin);
+          }
+        }
+        return throwError(() => error);
       }),
     );
   }
