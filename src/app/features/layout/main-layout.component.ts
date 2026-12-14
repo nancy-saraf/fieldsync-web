@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import {
   LucideBuilding2,
   LucideClipboardList,
@@ -63,7 +69,13 @@ const MAIN_LAYOUT_ICONS = {
 
 @Component({
   selector: 'app-main-layout',
-  imports: [CustomerDashboardComponent, LucideDynamicIcon, RouterLink, RouterLinkActive],
+  imports: [
+    CustomerDashboardComponent,
+    LucideDynamicIcon,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+  ],
   providers: [provideLucideIcons(...Object.values(MAIN_LAYOUT_ICONS))],
   templateUrl: './main-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

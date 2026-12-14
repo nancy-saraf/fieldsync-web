@@ -159,6 +159,9 @@
         @if (pageTitle() === 'Customers') {
           <app-customer-dashboard />
         }
+        @if (pageTitle() === 'Installation Jobs') {
+          <router-outlet />
+        }
       </section>
     </main>
   </div>

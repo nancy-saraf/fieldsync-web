@@ -22,7 +22,18 @@ export const routes: Routes = [
   },
   protectedRoute('dashboard', 'Dashboard'),
   protectedRoute('customers', 'Customers'),
-  protectedRoute('installations', 'Installation Jobs'),
+  {
+    ...protectedRoute('installations', 'Installation Jobs'),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/installations/engineer-job-list.component').then(
+            (module) => module.EngineerJobListComponent,
+          ),
+      },
+    ],
+  },
   protectedRoute('payments', 'Payments', ['Admin', 'OfficeStaff']),
   protectedRoute('audit-logs', 'Audit Logs', ['Admin']),
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
