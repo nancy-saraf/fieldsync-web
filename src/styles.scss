@@ -10,19 +10,102 @@
   --color-danger: #e11d48;
 }
 
+@utility auth-page {
+  @apply min-h-screen px-4 py-8 sm:px-8;
+  background-color: #eaf2ef;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.75), transparent 55%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(30, 75, 62, 0.035) 0 0.0625rem,
+      transparent 0.0625rem 0.875rem
+    );
+}
+
+@utility auth-shell {
+  @apply mx-auto grid min-h-[min(47.5rem,calc(100vh-4rem))] w-full max-w-5xl overflow-hidden rounded-lg bg-white shadow-2xl lg:grid-cols-[0.92fr_1.08fr];
+}
+
+@utility auth-brand-panel {
+  @apply relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,#123f36,#176b58_62%,#27816c)] p-10 text-white lg:flex;
+}
+
+@utility auth-mark {
+  @apply grid size-10 shrink-0 place-items-center rounded-lg border border-white/55 text-lg font-bold text-white;
+}
+
+@utility auth-mark-light {
+  @apply border-[#c9ded6] text-[#176b58];
+}
+
+@utility auth-map-lines {
+  @apply absolute inset-0 opacity-[0.17];
+  background-image:
+    linear-gradient(33deg, transparent 48%, #c5eadc 48.2%, transparent 48.7%),
+    linear-gradient(142deg, transparent 60%, #c5eadc 60.2%, transparent 60.7%),
+    radial-gradient(
+      ellipse at 70% 22%,
+      transparent 0 18%,
+      #c5eadc 18.2% 18.4%,
+      transparent 18.6% 27%,
+      #c5eadc 27.2% 27.4%,
+      transparent 27.6%
+    );
+}
+
+@utility auth-label {
+  @apply mb-2 block text-sm font-semibold text-slate-700;
+}
+
+@utility auth-control {
+  @apply block min-h-12 w-full rounded-md border border-[#cbd5d1] bg-white px-3 py-2 text-sm text-[#172a25] outline-none transition;
+
+  &:focus {
+    @apply border-[#25866d] ring-4 ring-emerald-700/15;
+  }
+}
+
+@utility auth-outline-button {
+  @apply min-h-11 rounded-md border border-[#d5dfda] bg-[#f7faf8] text-sm font-semibold text-[#285247] transition;
+
+  &:hover {
+    @apply border-[#80b6a4] bg-[#edf6f1];
+  }
+}
+
+@utility auth-error {
+  @apply mt-1.5 text-xs text-red-800;
+}
+
+@utility auth-alert {
+  @apply rounded-md border border-[#f1c7c3] bg-[#fff4f2] p-3 text-sm text-[#922f29];
+}
+
+@utility auth-submit {
+  @apply flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-[#176b58] text-sm font-bold text-white transition disabled:cursor-wait disabled:opacity-75;
+
+  &:hover:not(:disabled) {
+    @apply bg-[#105544];
+  }
+}
+
+@utility auth-spinner {
+  @apply size-4 animate-spin rounded-full border-2 border-white/45 border-t-white motion-reduce:animate-none;
+}
+
 /* Base custom forms & utility classes */
 .form-input {
   width: 100%;
   border-radius: 0.5rem;
-  border: 1px solid #cbd5e1;
+  border: 0.0625rem solid #cbd5e1;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   transition: all 0.2s;
 }
 .form-input:focus {
   border-color: var(--color-primary);
-  outline: 2px solid transparent;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  outline: 0.125rem solid transparent;
+  box-shadow: 0 0 0 0.125rem rgba(79, 70, 229, 0.2);
 }
 
 .btn-primary {

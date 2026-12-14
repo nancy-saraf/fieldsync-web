@@ -1,0 +1,185 @@
+<main class="auth-page">
+  <div class="auth-shell">
+    <aside class="auth-brand-panel">
+      <div class="relative z-10 flex items-center gap-3">
+        <span class="auth-mark" aria-hidden="true">F</span>
+        <span class="text-sm font-bold uppercase tracking-[0.16em]">FieldSync</span>
+      </div>
+      <div class="relative z-10 max-w-sm">
+        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">
+          Operations portal
+        </p>
+        <h1 class="mb-5 text-4xl font-semibold leading-tight">Field work, moving in sync.</h1>
+        <p class="text-base leading-7 text-white/75">
+          One workspace for the people, places, and work that keep your operation moving.
+        </p>
+      </div>
+      <div class="relative z-10 flex items-center gap-3 text-xs text-white/70">
+        <span
+          class="size-2 rounded-full bg-emerald-200 shadow-[0_0_0_0.25rem_rgba(156,229,197,0.16)]"
+          aria-hidden="true"
+        ></span>
+        Secure access for your team
+      </div>
+      <div class="auth-map-lines" aria-hidden="true"></div>
+    </aside>
+
+    <section class="flex items-center justify-center px-6 py-10 sm:px-12">
+      <div class="w-full max-w-md">
+        <div class="mb-8 flex items-center gap-3 lg:hidden">
+          <span class="auth-mark auth-mark-light" aria-hidden="true">F</span>
+          <span class="text-sm font-bold uppercase tracking-[0.16em] text-slate-800"
+            >FieldSync</span
+          >
+        </div>
+
+        @if (currentUser(); as user) {
+          <div class="mb-8">
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              Signed in
+            </p>
+            <h2 class="text-3xl font-semibold text-slate-900">Welcome, {{ user.fullName }}.</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Your session is active for {{ user.branchName }}.
+            </p>
+            <p class="mt-2 text-sm text-slate-500">
+              {{ user.email }} <span class="mx-1">·</span> {{ user.role }}
+            </p>
+          </div>
+          <button class="auth-outline-button w-full" type="button" (click)="logout()">
+            Sign out
+          </button>
+        } @else {
+          <div class="mb-8">
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              Welcome back
+            </p>
+            <h2 class="text-3xl font-semibold text-slate-900">Sign in to FieldSync</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Use your team account to continue to the operations portal.
+            </p>
+          </div>
+
+          <div class="mb-6">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+              Testing presets
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                class="auth-outline-button"
+                type="button"
+                (click)="choosePreset('OfficeStaff')"
+              >
+                Office Staff
+              </button>
+              <button
+                class="auth-outline-button"
+                type="button"
+                (click)="choosePreset('FieldEngineer')"
+              >
+                Field Engineer
+              </button>
+            </div>
+          </div>
+
+          <form
+            class="space-y-5"
+            name="loginForm"
+            [formGroup]="loginForm"
+            (ngSubmit)="submit()"
+            novalidate
+          >
+            <div>
+              <label class="auth-label" for="email">Work email</label>
+              <input
+                class="auth-control"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+                formControlName="email"
+                placeholder="name@company.com"
+                [attr.aria-invalid]="
+                  loginForm.controls.email.invalid && loginForm.controls.email.touched
+                "
+                [class.border-red-600]="
+                  loginForm.controls.email.invalid && loginForm.controls.email.touched
+                "
+                aria-describedby="email-error"
+              />
+              @if (
+                loginForm.controls.email.touched && loginForm.controls.email.hasError('required')
+              ) {
+                <p class="auth-error" id="email-error">Enter your work email.</p>
+              } @else if (
+                loginForm.controls.email.touched && loginForm.controls.email.hasError('email')
+              ) {
+                <p class="auth-error" id="email-error">Enter a valid email address.</p>
+              }
+            </div>
+
+            <div>
+              <label class="auth-label" for="password">Password</label>
+              <input
+                class="auth-control"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                formControlName="password"
+                placeholder="Enter your password"
+                [attr.aria-invalid]="
+                  loginForm.controls.password.invalid && loginForm.controls.password.touched
+                "
+                [class.border-red-600]="
+                  loginForm.controls.password.invalid && loginForm.controls.password.touched
+                "
+                aria-describedby="password-error"
+              />
+              @if (
+                loginForm.controls.password.touched &&
+                loginForm.controls.password.hasError('required')
+              ) {
+                <p class="auth-error" id="password-error">Enter your password.</p>
+              }
+            </div>
+
+            <div>
+              <label class="auth-label" for="branch">Branch</label>
+              <select
+                class="auth-control"
+                id="branch"
+                name="branchId"
+                formControlName="branchId"
+                required
+              >
+                @for (branch of branches(); track branch.id) {
+                  <option [value]="branch.id">{{ branch.name }} · {{ branch.region }}</option>
+                }
+              </select>
+            </div>
+
+            @if (errorMessage()) {
+              <p class="auth-alert" role="alert">{{ errorMessage() }}</p>
+            }
+
+            <button class="auth-submit" type="submit" [disabled]="isLoading()">
+              @if (isLoading()) {
+                <span class="auth-spinner" aria-hidden="true"></span>
+                Signing in...
+              } @else {
+                Sign in
+              }
+            </button>
+          </form>
+
+          <p class="mt-7 text-center text-xs leading-5 text-slate-500">
+            Access is limited to authorized FieldSync team members.
+          </p>
+        }
+      </div>
+    </section>
+  </div>
+</main>
