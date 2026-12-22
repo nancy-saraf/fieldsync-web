@@ -6,7 +6,7 @@
 npm start
 ```
 
-Open `http://localhost:4200`. The backend is expected at `http://localhost:7123/api`.
+Open `http://localhost:4200`. The backend SwaggerUI is expected at `http://localhost:7123/api-docs/#/`.
 
 ## Demo accounts
 
